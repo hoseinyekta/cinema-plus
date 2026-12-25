@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_db
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/app_db
+      JWT_SECRET: ${JWT_SECRET:-docker-dev-jwt-secret-change-me-0123456789}
+      QR_SECRET: ${QR_SECRET:-docker-dev-qr-secret-change-me-9876543210}
+      HOLD_TTL_MINUTES: ${HOLD_TTL_MINUTES:-10}
+      PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-mock}
+      ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID:-}
+      ZARINPAL_SANDBOX: ${ZARINPAL_SANDBOX:-true}
+      FILL_STRATEGY: ${FILL_STRATEGY:-anchor_distance}
+      EXPOSE_RESET_TOKEN: ${EXPOSE_RESET_TOKEN:-true}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@12345}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-User@12345}
+      SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-Staff@12345}
+    volumes:
+      - uploads:/app/uploads
+
+volumes:
+  dbdata:
+  uploads:

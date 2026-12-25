@@ -1,0 +1,31 @@
+# وابستگی‌ها و بیلد
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# متغیرهای محیطی — هرگز منتشر نشود
+.env
+.env.local
+.env*.local
+
+# لاگ و دیتابیس محلی
+*.log
+npm-debug.log*
+*.sqlite
+*.db
+
+# تست و پوشش
+coverage/
+playwright-report/
+test-results/
+
+# سیستم‌عامل و ویرایشگر
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# آپلودهای کاربر
+public/uploads/
